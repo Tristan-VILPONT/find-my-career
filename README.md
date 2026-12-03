@@ -45,7 +45,7 @@ npm run preview          # serves dist/ on the same port
 
 `npm run build` produces a static `dist/` folder.
 
-- **Cloudflare Workers (Static Assets)**: `wrangler deploy` with `wrangler.jsonc` (SPA mode via `not_found_handling`). `public/_redirects` only contains 301 redirects for retired occupation URLs, generated at build time.
+- **Cloudflare Workers (Static Assets)**: `wrangler deploy` with `wrangler.jsonc` (a tiny Worker, `worker/index.js`, answers unknown URLs with `dist/404.html` and a real HTTP 404). `public/_redirects` only contains 301 redirects for retired occupation URLs, generated at build time.
 - **Netlify**: `netlify.toml` at the repo root (`npm run build`, publish `dist`).
 - **Vercel**: `vercel.json` rewrites routes to `index.html`. Vite framework, output directory `dist`.
 

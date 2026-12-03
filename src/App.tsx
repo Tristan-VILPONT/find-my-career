@@ -4,6 +4,8 @@ import { AboutPage } from "./pages/AboutPage.tsx"
 import { ComparePage } from "./pages/ComparePage.tsx"
 import { ExplorerPage } from "./pages/ExplorerPage.tsx"
 import { FavorisPage } from "./pages/FavorisPage.tsx"
+import { GuidePage } from "./pages/GuidePage.tsx"
+import { NotFoundPage } from "./pages/NotFoundPage.tsx"
 import { MetierPage } from "./pages/MetierPage.tsx"
 import { QuizPage } from "./pages/QuizPage.tsx"
 import { CatalogProvider } from "./state/CatalogProvider.tsx"
@@ -24,15 +26,8 @@ export default function App() {
                 <Route path="/comparer" element={<ComparePage />} />
                 <Route path="/favoris" element={<FavorisPage />} />
                 <Route path="/a-propos" element={<AboutPage />} />
-                <Route
-                  path="*"
-                  element={
-                    <div className="mx-auto max-w-xl">
-                      <h1 className="font-display text-4xl font-semibold">Page introuvable</h1>
-                      <p className="mt-2 text-muted">Ce lien ne mène nulle part. Reviens au quiz ou à l'explorateur.</p>
-                    </div>
-                  }
-                />
+                <Route path="/guide/:slug" element={<GuidePage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Layout>
           </LibraryProvider>

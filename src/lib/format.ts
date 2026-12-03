@@ -19,3 +19,8 @@ export function bannerCorrespondance(bons: number, total: number): string {
 export function seuilBien(): number {
   return SEUIL_BIEN
 }
+
+/** « infirmier/ère » devient « infirmier » : forme simple d'un nom de fiche Onisep. */
+export function nomSimple(nom: string): string {
+  return nom.replace(/\s*\/\s*[\p{L}]+/gu, "").replace(/\s+/g, " ").trim()
+}

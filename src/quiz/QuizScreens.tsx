@@ -1,4 +1,5 @@
 import { HOME_FAQ } from "../lib/seo.ts"
+import { GuidesLinks } from "../components/GuidesLinks.tsx"
 import { useState, type ReactNode } from "react"
 import { Check } from "lucide-react"
 import { DATASET } from "../generated/dataset.ts"
@@ -100,6 +101,7 @@ export function IntroScreen() {
           Commencer le quiz
         </Button>
       </div>
+      <GuidesLinks />
       <section aria-labelledby="faq" className="grid gap-3">
         <h2 id="faq" className="font-display text-2xl font-semibold">Questions fréquentes</h2>
         {HOME_FAQ.map((item) => (

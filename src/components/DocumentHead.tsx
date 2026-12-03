@@ -1,7 +1,9 @@
 import { useEffect } from "react"
 import { useLocation } from "react-router-dom"
 import { findMetier } from "../lib/catalog.ts"
-import { canonical, metaForPath, SITE, SITE_OG_IMAGE, type PageMeta } from "../lib/seo.ts"
+import { readEmbedded } from "../lib/embedded.ts"
+import { buildGuide, guideByPath } from "../lib/guides.ts"
+import { canonical, metaForPath, normalizePathname, notFoundMeta, SITE, SITE_OG_IMAGE, type PageMeta } from "../lib/seo.ts"
 import { useCatalog } from "../state/CatalogProvider.tsx"
 
 function setNamed(selector: string, attr: "name" | "property" | "rel", key: string, content: string, contentAttr = "content") {
@@ -15,7 +17,14 @@ function applyMeta(meta: PageMeta) {
   const url = canonical(meta.path)
   document.title = meta.title
   setNamed('meta[name="description"]', "name", "description", meta.description)
-  setNamed('link[rel="canonical"]', "rel", "canonical", url, "href")
+  setNamed(
+    'meta[name="robots"]',
+    "name",
+    "robots",
+    meta.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  )
+  if (meta.noindex) document.head.querySelector('link[rel="canonical"]')?.remove()
+  else setNamed('link[rel="canonical"]', "rel", "canonical", url, "href")
   setNamed('meta[property="og:title"]', "property", "og:title", meta.title)
   setNamed('meta[property="og:description"]', "property", "og:description", meta.description)
   setNamed('meta[property="og:url"]', "property", "og:url", url)
@@ -35,8 +44,15 @@ export function DocumentHead() {
   const { pathname } = useLocation()
   const catalog = useCatalog()
   const id = pathname.startsWith("/metier/") ? pathname.slice("/metier/".length).split("/")[0] : ""
-  const metier = id && catalog.status === "ready" ? findMetier(catalog.metiers, id) : undefined
-  const meta = metaForPath(pathname, metier)
+  const embedded = readEmbedded(pathname)
+  const metier = id
+    ? ((catalog.status === "ready" ? findMetier(catalog.metiers, id) : undefined) ??
+      (embedded?.fiche?.metier.id === id ? embedded.fiche.metier : undefined))
+    : undefined
+  const guideDef = guideByPath(normalizePathname(pathname))
+  const guide = guideDef ? (embedded?.guide ?? buildGuide(guideDef.slug, catalog.status === "ready" ? catalog.metiers : [])) : undefined
+  const inconnue = id !== "" && catalog.status === "ready" && !metier
+  const meta = inconnue ? notFoundMeta(pathname) : metaForPath(pathname, metier, guide)
   useEffect(() => {
     applyMeta(meta)
   }, [meta])

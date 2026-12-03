@@ -1,3 +1,3 @@
-# Hébergement Cloudflare Workers : le mode SPA vient de wrangler.jsonc (not_found_handling).
+# Hébergement Cloudflare Workers : les adresses inconnues reçoivent un vrai 404 : le Worker (worker/index.js) renvoie dist/404.html (généré au build) avec le statut 404.
 # Ne pas ajouter « /*  /index.html  200 » ici : Cloudflare le refuse (boucle infinie).
 # Les redirections 301 des anciennes fiches sont ajoutées au build (scripts/prerender.ts).

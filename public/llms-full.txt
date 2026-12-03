@@ -44,6 +44,8 @@ Le barème s'appuie sur les identifiants des questions, pas sur leur ordre d'aff
 
 - Accueil / quiz : https://quelmetiermecorrespond.fr/
 - Explorer les métiers : https://quelmetiermecorrespond.fr/explorer
+- Guide « Quel métier choisir à 15 ans ? » : https://quelmetiermecorrespond.fr/guide/quel-metier-a-15-ans
+- Guide « Métiers accessibles sans le bac » : https://quelmetiermecorrespond.fr/guide/metiers-sans-bac
 - À propos : https://quelmetiermecorrespond.fr/a-propos
 - Fiches métiers : https://quelmetiermecorrespond.fr/metier/{id} (identifiant Onisep, par exemple /metier/579)
 - Plan du site : https://quelmetiermecorrespond.fr/sitemap.xml

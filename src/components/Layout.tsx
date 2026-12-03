@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Menu, X } from "lucide-react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { DATASET, FT_SOURCES } from "../generated/dataset.ts"
+import { GUIDES } from "../lib/guides.ts"
 import { SITE } from "../lib/site.ts"
 import { URL_DATA } from "../lib/vocab.ts"
 import { LogoMark } from "./LogoMark.tsx"
@@ -133,6 +134,17 @@ export function Layout({ children }: { children: ReactNode }) {
           </p>
           <p>
             Certains critères (lieu de travail, télétravail, horaires, utilité, résistance aux crises et aux robots, région, parcours, investissement, temps libre, santé) sont des estimations déduites des textes Onisep et du ROME. Quand la fiche n'est pas explicite, c'est signalé par « (estimation) » et ce critère compte deux fois moins. La page Onisep reste la référence.
+          </p>
+          <p>
+            Guides :{" "}
+            {GUIDES.map((guide, index) => (
+              <span key={guide.path}>
+                {index > 0 ? " · " : ""}
+                <Link className="font-semibold text-ink underline decoration-accent underline-offset-4" to={guide.path}>
+                  {guide.linkLabel}
+                </Link>
+              </span>
+            ))}
           </p>
           <p>Fiches d'{DATASET.sourceLabel}. Aucune donnée personnelle n'est envoyée.</p>
         </div>

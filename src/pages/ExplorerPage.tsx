@@ -7,6 +7,7 @@ import type { RankedMetier } from "../lib/types.ts"
 import { indexAlphabetique, nomSimple } from "../lib/seo.ts"
 import { INTERETS_AFFICHES, NIVEAUX, PAGE_SIZE, SECTEURS } from "../lib/vocab.ts"
 import { FILTRES_GRILLE } from "../lib/grille.ts"
+import { GuidesInline, GuidesLinks } from "../components/GuidesLinks.tsx"
 import { useCatalog } from "../state/CatalogProvider.tsx"
 import { useQuiz } from "../state/QuizProvider.tsx"
 import { MetierCard } from "../components/MetierCard.tsx"
@@ -68,6 +69,7 @@ export function ExplorerPage() {
         <p className="mt-2 max-w-2xl text-muted">
           {formatNombre(DATASET.count)} fiches Onisep. Cherche un nom, ou filtre par secteur, niveau d'études, centre d'intérêt, ou selon ta grille (parcours, temps libre, santé, recrutement).
         </p>
+        <GuidesInline />
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <label className="grid gap-1 text-sm font-semibold md:col-span-2" htmlFor="explorer-q">
@@ -141,6 +143,7 @@ export function ExplorerPage() {
           Voir plus ({formatNombre(Math.min(PAGE_SIZE, list.length - shown))} de plus)
         </Button>
       ) : null}
+      <GuidesLinks headingId="guides-explorer" />
       {catalog.status === "ready" ? <IndexAlphabetique /> : null}
     </div>
   )

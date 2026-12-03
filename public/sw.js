@@ -24,8 +24,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put(request, copy))
+          // Une page 404 ne doit pas être gardée pour le hors-ligne.
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(CACHE).then((cache) => cache.put(request, copy))
+          }
           return response
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match("/index.html"))),

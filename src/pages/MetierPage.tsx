@@ -1,6 +1,7 @@
-import { Link, useParams } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import { Heart } from "lucide-react"
 import { findMetier } from "../lib/catalog.ts"
+import { readEmbedded, servedAsNotFound } from "../lib/embedded.ts"
 import { metiersProches, nomSimple } from "../lib/seo.ts"
 import { hasProfile, scorer } from "../lib/scoring.ts"
 import { useCatalog } from "../state/CatalogProvider.tsx"
@@ -8,15 +9,23 @@ import { useLibrary } from "../state/LibraryProvider.tsx"
 import { useQuiz } from "../state/QuizProvider.tsx"
 import { FicheBody } from "../components/FicheBody.tsx"
 import { Button } from "../components/ui/button.tsx"
+import { NotFoundPage } from "./NotFoundPage.tsx"
 
 export function MetierPage() {
   const { id = "" } = useParams()
+  const { pathname } = useLocation()
   const catalog = useCatalog()
   const quiz = useQuiz()
   const library = useLibrary()
-  const metier = catalog.status === "ready" ? findMetier(catalog.metiers, id) : undefined
+  // Données incorporées au HTML pré-rendu : la fiche s'affiche tout de suite (pas de « Chargement… »),
+  // exactement comme le HTML déjà servi, donc sans saut de mise en page (CLS).
+  const embedded = readEmbedded(pathname)?.fiche
+  const fromEmbedded = embedded && embedded.metier.id === id ? embedded : undefined
+  const metier = (catalog.status === "ready" ? findMetier(catalog.metiers, id) : undefined) ?? fromEmbedded?.metier
   const profile = hasProfile(quiz.answers, quiz.interets)
   const score = metier && profile ? scorer(metier, quiz.answers, quiz.interets) : undefined
+
+  if (!metier && servedAsNotFound(pathname) && catalog.status !== "ready") return <NotFoundPage />
 
   return (
     <article className="mx-auto grid w-full max-w-2xl gap-4">
@@ -25,8 +34,8 @@ export function MetierPage() {
         {" › "}
         <Link className="text-accent underline-offset-4 hover:underline" to="/explorer">Explorer les métiers</Link>
       </nav>
-      {catalog.status === "loading" ? <p role="status">Chargement de la fiche…</p> : null}
-      {catalog.status === "error" ? (
+      {catalog.status === "loading" && !metier ? <p role="status">Chargement de la fiche…</p> : null}
+      {catalog.status === "error" && !metier ? (
         <div role="alert">
           <p>{catalog.error}</p>
           <Button className="mt-3" onClick={catalog.reload}>
@@ -34,12 +43,7 @@ export function MetierPage() {
           </Button>
         </div>
       ) : null}
-      {catalog.status === "ready" && !metier ? (
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Métier introuvable</h1>
-          <p className="mt-2 text-muted">Cette fiche n'est pas dans le jeu de données chargé.</p>
-        </div>
-      ) : null}
+      {catalog.status === "ready" && !metier ? <NotFoundPage /> : null}
       {metier ? (
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -59,7 +63,10 @@ export function MetierPage() {
           <section aria-labelledby="proches">
             <h2 id="proches" className="font-display text-xl font-semibold">Métiers proches de {nomSimple(metier.nom)}</h2>
             <ul className="mt-2 grid gap-1">
-              {metiersProches(metier, catalog.status === "ready" ? catalog.metiers : []).map((autre) => (
+              {(catalog.status === "ready"
+                ? metiersProches(metier, catalog.metiers)
+                : (fromEmbedded?.proches ?? [])
+              ).map((autre) => (
                 <li key={autre.id}>
                   <Link className="text-accent underline-offset-4 hover:underline" to={`/metier/${autre.id}`}>{nomSimple(autre.nom)}</Link>
                 </li>

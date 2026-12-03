@@ -45,7 +45,7 @@ npm run preview          # sert dist/ sur le même port
 
 Le build produit `dist/`. Aucun backend.
 
-- **Cloudflare Workers (Static Assets)** : `wrangler deploy` avec `wrangler.jsonc` (mode SPA via `not_found_handling`). `public/_redirects` ne contient que les redirections 301 des anciennes fiches, générées au build.
+- **Cloudflare Workers (Static Assets)** : `wrangler deploy` avec `wrangler.jsonc` (un petit Worker, `worker/index.js`, renvoie `dist/404.html` avec un vrai statut 404 pour les adresses inconnues). `public/_redirects` ne contient que les redirections 301 des anciennes fiches, générées au build.
 - **Netlify** : `netlify.toml` est déjà à la racine (`npm run build`, publication `dist`).
 - **Vercel** : `vercel.json` réécrit les routes vers `index.html`. Framework Vite, dossier de sortie `dist`.
 

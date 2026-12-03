@@ -29,6 +29,8 @@ Le code, la méthode et un guide de réplication sont en accès libre, pour qu'u
 
 - [Accueil / quiz](https://quelmetiermecorrespond.fr/) : démarrer le quiz
 - [Explorer les métiers](https://quelmetiermecorrespond.fr/explorer) : les 1 138 fiches
+- [Quel métier choisir à 15 ans ?](https://quelmetiermecorrespond.fr/guide/quel-metier-a-15-ans) : guide pour les collégiens et leurs parents
+- [Métiers accessibles sans le bac](https://quelmetiermecorrespond.fr/guide/metiers-sans-bac) : les fiches Onisep dont le niveau minimal est inférieur au bac
 - [À propos](https://quelmetiermecorrespond.fr/a-propos) : l'intention du site, l'origine des données, et le lien vers le code source
 - Fiches métiers : https://quelmetiermecorrespond.fr/metier/{id} (identifiant Onisep, par exemple /metier/579)
 - Plan du site : https://quelmetiermecorrespond.fr/sitemap.xml

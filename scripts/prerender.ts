@@ -26,8 +26,11 @@ import {
   metierRows,
   metierSources,
   staticPageHeading,
+  notFoundMeta,
   type PageMeta,
 } from "../src/lib/seo.ts"
+import { EMBEDDED_ID, serializeEmbedded, type EmbeddedPage } from "../src/lib/embedded.ts"
+import { GUIDES, buildGuide, type GuideLink, type GuideModel } from "../src/lib/guides.ts"
 import type { CatalogFile, Metier } from "../src/lib/types.ts"
 import { SOURCE_REPO_URL } from "../src/lib/site.ts"
 import { FT_SOURCES } from "../src/generated/dataset.ts"
@@ -44,7 +47,12 @@ function applyHead(html: string, meta: PageMeta): string {
     /<meta name="description" content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
   )
-  html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${escapeHtml(url)}" />`)
+  if (meta.noindex) {
+    html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>\s*/, "")
+    html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, `<meta name="robots" content="noindex, follow" />`)
+  } else {
+    html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${escapeHtml(url)}" />`)
+  }
   html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapeHtml(meta.title)}" />`)
   html = html.replace(
     /<meta property="og:description" content="[^"]*"\s*\/?>/,
@@ -64,15 +72,75 @@ function applyHead(html: string, meta: PageMeta): string {
   return html
 }
 
-function setRoot(html: string, inner: string): string {
+function setRoot(html: string, inner: string, embedded?: EmbeddedPage): string {
   const start = html.indexOf('<div id="root">')
   const end = html.indexOf("<noscript>")
   if (start < 0 || end < 0) throw new Error("Impossible de trouver #root dans index.html")
-  return `${html.slice(0, start)}<div id="root">\n${inner}\n    </div>\n    ${html.slice(end)}`
+  const data = embedded ? `<script type="application/json" id="${EMBEDDED_ID}">${serializeEmbedded(embedded)}</script>\n    ` : ""
+  return `${html.slice(0, start)}<div id="root">\n${inner}\n    </div>\n    ${data}${html.slice(end)}`
+}
+
+function guidesFooterHtml(): string {
+  const links = GUIDES.map((guide) => `<a href="${guide.path}">${escapeHtml(guide.linkLabel)}</a>`).join(" · ")
+  return `<p>Guides : ${links}</p>`
+}
+
+function guidesSectionHtml(): string {
+  const items = GUIDES.map((guide) => `<li><a href="${guide.path}">${escapeHtml(guide.linkLabel)}</a> – ${escapeHtml(guide.teaser)}</li>`).join("")
+  return `          <h2>Guides pour t'orienter</h2>\n          <ul>${items}</ul>`
+}
+
+function guideLinkHtml(link: GuideLink): string {
+  const target = link.href ?? link.to ?? "/"
+  return `<a href="${escapeHtml(target)}">${escapeHtml(link.label)}</a>`
+}
+
+function guideBody(guide: GuideModel): string {
+  const sections = guide.sections
+    .map((section) => {
+      const parts: string[] = [`          <h2 id="${section.id}">${escapeHtml(section.h2)}</h2>`]
+      for (const text of section.paragraphs ?? []) parts.push(`          <p>${escapeHtml(text)}</p>`)
+      if (section.items) {
+        const tag = section.ordered ? "ol" : "ul"
+        parts.push(`          <${tag}>${section.items.map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</${tag}>`)
+      }
+      for (const group of section.groups ?? []) {
+        if (group.title) parts.push(`          <h3>${escapeHtml(group.title)}</h3>`)
+        if (group.note) parts.push(`          <p>${escapeHtml(group.note)}</p>`)
+        parts.push(`          <ul>${group.links.map((link) => `<li>${guideLinkHtml(link)}</li>`).join("")}</ul>`)
+      }
+      if (section.cta) parts.push(`          <p>${section.cta.map(guideLinkHtml).join(" · ")}</p>`)
+      return parts.join("\n")
+    })
+    .join("\n")
+  const faq = guide.faq.map((item) => `          <h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join("\n")
+  return pageShell(`        <article>
+          <nav aria-label="Fil d'Ariane"><a href="/">Accueil</a> › ${escapeHtml(guide.h1)}</nav>
+          <h1>${escapeHtml(guide.h1)}</h1>
+${guide.intro.map((text) => `          <p>${escapeHtml(text)}</p>`).join("\n")}
+${sections}
+          <h2 id="faq-guide">Questions fréquentes</h2>
+${faq}
+          <h2 id="voir-aussi">À lire aussi</h2>
+          <ul>${guide.related.map((link) => `<li>${guideLinkHtml(link)}</li>`).join("")}</ul>
+        </article>`)
+}
+
+function notFoundBody(): string {
+  return pageShell(`        <article>
+          <h1>Page introuvable</h1>
+          <p>Ce lien ne mène nulle part : la page a peut-être changé d'adresse, ou l'adresse contient une faute de frappe.</p>
+          <ul>
+            <li><a href="/">Faire le quiz d'orientation</a></li>
+            <li><a href="/explorer">Explorer tous les métiers</a></li>
+            <li><a href="/">Retourner à l'accueil</a></li>
+          </ul>
+        </article>`)
 }
 
 function footerHtml(): string {
   return `      <footer style="margin-top:2rem;font-size:0.95rem">
+        ${guidesFooterHtml()}
         <p><a href="${escapeHtml(URL_DATA)}">${escapeHtml(DATASET.attribution)}</a> · <a href="${escapeHtml(FT_SOURCES.rome.url)}">France Travail : ROME 4.0</a> et <a href="${escapeHtml(FT_SOURCES.bmo.url)}">BMO ${escapeHtml(FT_SOURCES.bmo.annee)}</a> – Licence Ouverte. Fiches d'${escapeHtml(DATASET.sourceLabel)}. Aucune donnée personnelle n'est envoyée.</p>
       </footer>`
 }
@@ -97,6 +165,7 @@ function homeBody(): string {
           <ol>
 ${steps}
           </ol>
+${guidesSectionHtml()}
           <h2>Questions fréquentes</h2>
 ${HOME_FAQ.map((item) => `          <h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join("\n")}
           <p>Tes réponses restent dans ton navigateur. Rien n'est envoyé à un serveur. <a href="/explorer">Explorer tous les métiers</a> · <a href="/a-propos">À propos</a></p>
@@ -142,6 +211,7 @@ function explorerBody(metiers: Metier[]): string {
   return pageShell(`        <article>
           <h1>Explorer tous les métiers</h1>
           <p>${formatNombre(DATASET.count)} fiches Onisep. Cherche un nom, ou filtre par secteur, niveau d'études et centre d'intérêt.</p>
+          <p>Besoin d'idées ? Guides : ${GUIDES.map((guide) => `<a href="${guide.path}">${escapeHtml(guide.linkLabel)}</a>`).join(" · ")}</p>
           <h2>Tous les métiers de A à Z</h2>
 ${groupes}
         </article>`)
@@ -186,8 +256,8 @@ ${prochesHtml}          <p><a href="${escapeHtml(ficheOnisep(metier.id))}">Lire 
         </article>`)
 }
 
-function writePage(dist: string, template: string, filePath: string, meta: PageMeta, body: string) {
-  const html = setRoot(applyHead(template, meta), body)
+function writePage(dist: string, template: string, filePath: string, meta: PageMeta, body: string, embedded?: EmbeddedPage) {
+  const html = setRoot(applyHead(template, meta), body, embedded)
   const destination = path.join(dist, filePath)
   fs.mkdirSync(path.dirname(destination), { recursive: true })
   fs.writeFileSync(destination, html)
@@ -275,8 +345,20 @@ export function prerenderPlugin(): Plugin {
       )
 
       for (const metier of catalog.metiers) {
-        writePage(outDir, template, path.join("metier", `${metier.id}.html`), metaForPath(`/metier/${metier.id}`, metier), metierBody(metier, catalog.metiers))
+        writePage(outDir, template, path.join("metier", `${metier.id}.html`), metaForPath(`/metier/${metier.id}`, metier), metierBody(metier, catalog.metiers), {
+          path: `/metier/${metier.id}`,
+          fiche: { metier, proches: metiersProches(metier, catalog.metiers).map((autre) => ({ id: autre.id, nom: autre.nom })) },
+        })
       }
+
+      for (const def of GUIDES) {
+        const model = buildGuide(def.slug, catalog.metiers)
+        if (!model) throw new Error(`Guide introuvable : ${def.slug}`)
+        writePage(outDir, template, `guide/${def.slug}.html`, metaForPath(def.path, undefined, model), guideBody(model), { path: def.path, guide: model })
+      }
+
+      // 404.html : servi avec le statut HTTP 404 par Cloudflare (not_found_handling = "404-page").
+      writePage(outDir, template, "404.html", notFoundMeta(), notFoundBody(), { path: "*", notFound: true })
 
       const legacy = legacyRedirects(path.resolve(outDir, ".."), new Set(catalog.metiers.map((metier) => metier.id)))
       writeRedirects(outDir, legacy)

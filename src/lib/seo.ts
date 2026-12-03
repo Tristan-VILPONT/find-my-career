@@ -1,8 +1,9 @@
 import { DATASET } from "../generated/dataset.ts"
-import { formatNombre, formatSalaire } from "./format.ts"
+import { formatNombre, formatSalaire, nomSimple } from "./format.ts"
 import { ficheCrit, indicesFromMask, labelsFromMask, unpackCrit } from "./scoring.ts"
 import { grilleRows, marcheRows, metierscope, sourcesPhrase } from "./grille.ts"
 import { SITE, SITE_AUTHOR, SITE_DESCRIPTION, SITE_JSONLD, SITE_OG_IMAGE, SITE_TITLE } from "./site.ts"
+import { GUIDES, guideByPath, type GuideModel } from "./guides.ts"
 import type { Metier } from "./types.ts"
 import { INTERETS, INTERETS_AFFICHES, NIVEAUX, SECTEURS, STATUTS, URL_DATA, ficheOnisep } from "./vocab.ts"
 
@@ -15,6 +16,8 @@ export type PageMeta = {
   description: string
   ogType: "website" | "article"
   jsonLd: unknown
+  /** Vrai pour la page « introuvable » : meta robots noindex, pas de canonical. */
+  noindex?: boolean
 }
 
 export function canonical(path: string): string {
@@ -116,9 +119,7 @@ export function metierDescription(metier: Metier): string {
 }
 
 /** « accompagnant/e éducatif/ive » → « accompagnant éducatif » : la forme que les gens tapent dans Google. */
-export function nomSimple(nom: string): string {
-  return nom.replace(/\s*\/\s*[\p{L}]+/gu, "").replace(/\s+/g, " ").trim()
-}
+export { nomSimple }
 
 export const TITLE_MAX = 70
 
@@ -447,8 +448,62 @@ function homeJsonLd(): unknown {
   return { ...base, "@graph": [...base["@graph"], organizationJsonLd(), faqJsonLd()] }
 }
 
-export function metaForPath(pathname: string, metier?: Metier): PageMeta {
-  const path = pathname.split("?")[0] || "/"
+export function guideJsonLd(path: string, guide: GuideModel): unknown {
+  const def = guideByPath(path)
+  const url = canonical(path)
+  const title = def?.title ?? guide.h1
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...websitePersonGraph(),
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: guide.h1,
+        name: title,
+        description: def?.description ?? "",
+        url,
+        mainEntityOfPage: url,
+        inLanguage: "fr-FR",
+        isPartOf: { "@id": `${SITE.url}/#site` },
+        author: { "@id": `${SITE.url}/#auteur` },
+        publisher: { "@id": `${SITE.url}/#auteur` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE.url}/` },
+          { "@type": "ListItem", position: 2, name: guide.h1, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: "fr-FR",
+        mainEntity: guide.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+      },
+    ],
+  }
+}
+
+export function notFoundMeta(path = "/page-introuvable"): PageMeta {
+  return {
+    path,
+    title: pageTitle("Page introuvable"),
+    description: SITE_DESCRIPTION,
+    ogType: "website",
+    jsonLd: { "@context": "https://schema.org", "@graph": websitePersonGraph() },
+    noindex: true,
+  }
+}
+
+export function normalizePathname(pathname: string): string {
+  const path = pathname.split("?")[0].split("#")[0] || "/"
+  return path.length > 1 ? path.replace(/\/+$/, "") || "/" : path
+}
+
+export function metaForPath(pathname: string, metier?: Metier, guide?: GuideModel): PageMeta {
+  const path = normalizePathname(pathname)
   if (path.startsWith("/metier/")) {
     if (metier) {
       return {
@@ -461,10 +516,20 @@ export function metaForPath(pathname: string, metier?: Metier): PageMeta {
     }
     return {
       path,
-      title: pageTitle("Métier introuvable"),
+      title: pageTitle("Fiche métier"),
       description: SITE_DESCRIPTION,
       ogType: "website",
       jsonLd: { "@context": "https://schema.org", "@graph": websitePersonGraph() },
+    }
+  }
+  const def = guideByPath(path)
+  if (def) {
+    return {
+      path,
+      title: def.title,
+      description: def.description,
+      ogType: "article",
+      jsonLd: guide ? guideJsonLd(path, guide) : { "@context": "https://schema.org", "@graph": websitePersonGraph() },
     }
   }
   const staticPage = STATIC[path]
@@ -477,13 +542,7 @@ export function metaForPath(pathname: string, metier?: Metier): PageMeta {
       jsonLd: path === "/" ? homeJsonLd() : { "@context": "https://schema.org", "@graph": websitePersonGraph() },
     }
   }
-  return {
-    path,
-    title: pageTitle("Page introuvable"),
-    description: SITE_DESCRIPTION,
-    ogType: "website",
-    jsonLd: { "@context": "https://schema.org", "@graph": websitePersonGraph() },
-  }
+  return notFoundMeta(path)
 }
 
 export function staticPageHeading(path: string): string {
@@ -491,10 +550,11 @@ export function staticPageHeading(path: string): string {
 }
 
 export function mainPages(): { path: string; title: string; description: string }[] {
-  return ["/", "/a-propos", "/explorer"].map((path) => {
+  const statiques = ["/", "/a-propos", "/explorer"].map((path) => {
     const page = STATIC[path]
     return { path, title: page.title, description: page.description }
   })
+  return [...statiques, ...GUIDES.map((guide) => ({ path: guide.path, title: guide.title, description: guide.description }))]
 }
 
 export { SITE, SITE_AUTHOR, SITE_DESCRIPTION, SITE_OG_IMAGE, URL_DATA, ficheOnisep, DATASET, formatNombre }
