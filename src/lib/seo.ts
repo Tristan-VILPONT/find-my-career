@@ -81,8 +81,8 @@ export function aboutSourceParagraphs(): string[] {
 
 const STATIC: Record<string, { title: string; description: string; heading: string }> = {
   "/": {
-    title: SITE.name,
-    description: SITE_DESCRIPTION,
+    title: `${SITE.name} Test d'orientation gratuit dès 15 ans`,
+    description: "Test d'orientation gratuit pour collégiens et lycéens : réponds à 12 questions et découvre des métiers parmi 1 138 fiches Onisep. Sans compte, sans pub.",
     heading: SITE.name,
   },
   "/a-propos": {
@@ -113,6 +113,265 @@ export function metierDescription(metier: Metier): string {
   const cut = text.slice(0, 197)
   const lastSpace = cut.lastIndexOf(" ")
   return `${cut.slice(0, lastSpace > 120 ? lastSpace : 197).trim()}…`
+}
+
+/** « accompagnant/e éducatif/ive » → « accompagnant éducatif » : la forme que les gens tapent dans Google. */
+export function nomSimple(nom: string): string {
+  return nom.replace(/\s*\/\s*[\p{L}]+/gu, "").replace(/\s+/g, " ").trim()
+}
+
+export const TITLE_MAX = 70
+
+/** Coupe un titre trop long à une limite, sur un espace, et ajoute une ellipse. */
+export function coupePropre(texte: string, max = TITLE_MAX): string {
+  if (texte.length <= max) return texte
+  if (max < 2) return "…"
+  let cut = texte.slice(0, max - 1)
+  const lastSpace = cut.lastIndexOf(" ")
+  if (lastSpace >= Math.min(12, Math.floor(max / 2))) cut = cut.slice(0, lastSpace)
+  return `${cut.replace(/[\s,;:–—-]+$/u, "")}…`
+}
+
+export function metierTitle(metier: Metier): string {
+  const nom = nomSimple(metier.nom)
+  const candidats = [`Métier ${nom} : études, salaire, quotidien`, `Métier ${nom} : études, salaire`, `Métier ${nom}`]
+  for (const titre of candidats) {
+    if (titre.length <= TITLE_MAX) return titre
+  }
+  return coupePropre(`Métier ${nom}`, TITLE_MAX)
+}
+
+/** Phrase de faits (niveau, salaire) placée avant l'accroche Onisep dans la meta description. */
+export function metierDescriptionRiche(metier: Metier): string {
+  const faits: string[] = []
+  const niveau = NIVEAUX[metier.niveau]
+  if (niveau) faits.push(`Études : ${niveau}.`)
+  if (metier.salaire > 0) faits.push(`Salaire débutant : ${formatSalaire(metier.salaire)}.`)
+  const reste = 158 - faits.join(" ").length
+  const accroche = metier.accroche.trim()
+  const cut = accroche.length <= reste ? accroche : `${accroche.slice(0, Math.max(reste - 1, 40)).replace(/\s+\S*$/, "")}…`
+  return [...faits, cut].join(" ").trim()
+}
+
+/** Domaines Onisep extraits des mots-clés (ex. « sciences/sciences de la Terre »). */
+export function domainesOnisep(metier: Metier): string[] {
+  return metier.mots
+    .split(" · ")
+    .map((part) => part.trim())
+    .filter((part) => part.includes("/"))
+}
+
+const ANNEES_ETUDES: Record<string, number> = {
+  "sans diplôme": 0,
+  "3e": 0,
+  "diplôme national du brevet": 0,
+  "CAP ou équivalent": 1,
+  "CAP ou équivalent + 1 an": 2,
+  "bac ou équivalent": 3,
+  "bac + 1": 4,
+  "bac + 2": 5,
+  "bac + 3": 6,
+  "bac + 4": 7,
+  "bac + 5": 8,
+  "bac + 6": 9,
+  "bac + 7": 10,
+  "bac + 8": 11,
+  "bac + 9 et plus": 12,
+}
+
+function anneesEtudes(metier: Metier): number | undefined {
+  return ANNEES_ETUDES[NIVEAUX[metier.niveau] ?? ""]
+}
+
+function etudesProches(a: Metier, b: Metier): boolean {
+  const left = anneesEtudes(a)
+  const right = anneesEtudes(b)
+  if (left === undefined || right === undefined) return a.niveau === b.niveau
+  return Math.abs(left - right) <= 3
+}
+
+function bitsCommuns(left: number, right: number): number {
+  let count = 0
+  for (let value = (left & right) >>> 0; value; value &= value - 1) count += 1
+  return count
+}
+
+function famillesRome(metier: Metier): string[] {
+  return (metier.g?.r ?? []).map((code) => code.slice(0, 3))
+}
+
+const MOTS_BANALS = new Set([
+  "specialiste",
+  "etudie",
+  "etudier",
+  "etudes",
+  "analyse",
+  "analyser",
+  "analyses",
+  "causes",
+  "effets",
+  "risques",
+  "sciences",
+  "chercheur",
+  "chercheuse",
+  "recherche",
+  "qualite",
+  "niveau",
+  "metier",
+  "metiers",
+  "professionnel",
+  "professionnelle",
+  "activite",
+  "activites",
+  "travail",
+  "travailler",
+  "entreprise",
+  "entreprises",
+  "secteur",
+  "secteurs",
+  "domaine",
+  "domaines",
+  "fonction",
+  "fonctions",
+  "mission",
+  "missions",
+  "charge",
+  "charger",
+  "assurer",
+  "realise",
+  "realiser",
+  "effectue",
+  "effectuer",
+  "permet",
+  "permettre",
+  "developpe",
+  "developper",
+  "possible",
+  "possibles",
+  "consequences",
+  "preoccupations",
+  "generalites",
+  "personne",
+  "personnes",
+  "plusieurs",
+  "notamment",
+])
+
+/** Racines de 6 lettres tirées du nom et de l'accroche, pour rapprocher « climatologue » de « météorologiste ». */
+export function radicauxLexicaux(metier: Metier): string[] {
+  const texte = `${metier.nom} ${metier.accroche}`
+  const folded = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  const racines = new Set<string>()
+  for (const mot of folded.match(/[a-z]{6,}/g) ?? []) {
+    if (MOTS_BANALS.has(mot)) continue
+    racines.add(mot.slice(0, 6))
+  }
+  return [...racines]
+}
+
+/**
+ * Métiers proches, pour le maillage interne.
+ * On privilégie le même domaine Onisep et le même code ROME,
+ * puis un vocabulaire proche (nom et accroche) et les centres d'intérêt.
+ * Un métier trop éloigné en études n'est retenu que s'il partage un domaine ou un code ROME.
+ */
+export function metiersProches(metier: Metier, tous: Metier[], n = 6): Metier[] {
+  const romes = new Set(metier.g?.r ?? [])
+  const familles = new Set(famillesRome(metier))
+  const domaines = new Set(domainesOnisep(metier))
+  const lexique = new Set(radicauxLexicaux(metier))
+  return tous
+    .filter((autre) => autre.id !== metier.id)
+    .map((autre) => {
+      const romeCommuns = (autre.g?.r ?? []).filter((code) => romes.has(code)).length
+      const famillesCommunes = new Set(famillesRome(autre).filter((code) => familles.has(code))).size
+      const domainesCommuns = domainesOnisep(autre).filter((domaine) => domaines.has(domaine)).length
+      const interets = bitsCommuns(metier.interets, autre.interets)
+      const secteurs = bitsCommuns(metier.secteurs, autre.secteurs)
+      const lexicaux = Math.min(2, radicauxLexicaux(autre).filter((racine) => lexique.has(racine)).length)
+      const prochesEtudes = etudesProches(metier, autre)
+      const fort = romeCommuns > 0 || domainesCommuns > 0
+      const moyen = interets >= 2 && prochesEtudes
+      const score =
+        romeCommuns * 10 +
+        famillesCommunes * 2 +
+        domainesCommuns * 8 +
+        lexicaux * 4 +
+        interets * 2 +
+        secteurs +
+        (prochesEtudes ? 1 : -3)
+      return { autre, score, ok: (fort || moyen) && score > 0 }
+    })
+    .filter((item) => item.ok)
+    .sort((a, b) => b.score - a.score || a.autre.nom.localeCompare(b.autre.nom, "fr"))
+    .slice(0, n)
+    .map((item) => item.autre)
+}
+
+export function indexAlphabetique(metiers: Metier[]): { lettre: string; metiers: Metier[] }[] {
+  const groupes = new Map<string, Metier[]>()
+  const tries = [...metiers].sort((a, b) => nomSimple(a.nom).localeCompare(nomSimple(b.nom), "fr"))
+  for (const metier of tries) {
+    const lettre = nomSimple(metier.nom).charAt(0).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase() || "#"
+    groupes.set(lettre, [...(groupes.get(lettre) ?? []), metier])
+  }
+  return [...groupes.entries()].map(([lettre, liste]) => ({ lettre, metiers: liste }))
+}
+
+export const HOME_FAQ: { q: string; a: string }[] = [
+  {
+    q: "Quel métier me correspond quand on a 15 ans et aucune idée ?",
+    a: "Tu n'as pas à savoir déjà ce que tu veux faire. Le quiz part de ce qui t'attire et de ce qui compte pour toi (utilité, lieu de travail, niveau d'études, salaire, temps libre), puis te propose des pistes parmi les fiches métiers de l'Onisep.",
+  },
+  {
+    q: "Est-ce que ce test d'orientation est gratuit et sans inscription ?",
+    a: "Oui. Il n'y a ni compte, ni publicité. Tes réponses restent dans ton navigateur et rien n'est envoyé à un serveur.",
+  },
+  {
+    q: "D'où viennent les métiers et les chiffres ?",
+    a: "Des fiches Idéo de l'Onisep (licence ODbL), enrichies avec le ROME et l'enquête Besoins en Main-d'Œuvre de France Travail (Licence Ouverte). Les critères déduits des textes sont marqués « estimation ».",
+  },
+  {
+    q: "Est-ce un test psychologique ?",
+    a: "Non. C'est une aide pour explorer des métiers, pas un verdict. Pour en parler, rapproche-toi du psychologue de l'Éducation nationale de ton établissement ou d'un CIO.",
+  },
+]
+
+export function faqJsonLd(): unknown {
+  return {
+    "@type": "FAQPage",
+    "@id": `${SITE.url}/#faq`,
+    inLanguage: "fr-FR",
+    mainEntity: HOME_FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+  }
+}
+
+export function breadcrumbJsonLd(metier: Metier): unknown {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Explorer les métiers", item: `${SITE.url}/explorer` },
+      { "@type": "ListItem", position: 3, name: nomSimple(metier.nom), item: canonical(`/metier/${metier.id}`) },
+    ],
+  }
+}
+
+export function organizationJsonLd(): unknown {
+  return {
+    "@type": "WebApplication",
+    "@id": `${SITE.url}/#app`,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Tout navigateur",
+    inLanguage: "fr-FR",
+    audience: { "@type": "PeopleAudience", suggestedMinAge: 13, suggestedMaxAge: 25 },
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    author: { "@id": `${SITE.url}/#auteur` },
+    sameAs: ["https://github.com/Tristan-VILPONT/find-my-career", "https://www.data.gouv.fr/reuses/explorer-les-fiches-metiers-onisep-selon-ses-criteres-pour-sorienter-des-15-ans"],
+  }
 }
 
 export function metierRows(metier: Metier): { label: string; value: string }[] {
@@ -154,7 +413,7 @@ export function occupationJsonLd(metier: Metier, path: string): unknown {
   const occupation: Record<string, unknown> = {
     "@type": "Occupation",
     "@id": `${canonical(path)}#occupation`,
-    name: metier.nom,
+    name: nomSimple(metier.nom),
     description: metier.accroche,
     url: canonical(path),
     sameAs: ficheOnisep(metier.id),
@@ -183,16 +442,21 @@ export function occupationJsonLd(metier: Metier, path: string): unknown {
   return occupation
 }
 
+function homeJsonLd(): unknown {
+  const base = JSON.parse(SITE_JSONLD) as { "@context": string; "@graph": unknown[] }
+  return { ...base, "@graph": [...base["@graph"], organizationJsonLd(), faqJsonLd()] }
+}
+
 export function metaForPath(pathname: string, metier?: Metier): PageMeta {
   const path = pathname.split("?")[0] || "/"
   if (path.startsWith("/metier/")) {
     if (metier) {
       return {
         path: `/metier/${metier.id}`,
-        title: pageTitle(metier.nom),
-        description: metierDescription(metier),
+        title: metierTitle(metier),
+        description: metierDescriptionRiche(metier),
         ogType: "article",
-        jsonLd: { "@context": "https://schema.org", "@graph": [...websitePersonGraph(), occupationJsonLd(metier, `/metier/${metier.id}`)] },
+        jsonLd: { "@context": "https://schema.org", "@graph": [...websitePersonGraph(), occupationJsonLd(metier, `/metier/${metier.id}`), breadcrumbJsonLd(metier)] },
       }
     }
     return {
@@ -210,7 +474,7 @@ export function metaForPath(pathname: string, metier?: Metier): PageMeta {
       title: staticPage.title,
       description: staticPage.description,
       ogType: "website",
-      jsonLd: path === "/" ? JSON.parse(SITE_JSONLD) : { "@context": "https://schema.org", "@graph": websitePersonGraph() },
+      jsonLd: path === "/" ? homeJsonLd() : { "@context": "https://schema.org", "@graph": websitePersonGraph() },
     }
   }
   return {

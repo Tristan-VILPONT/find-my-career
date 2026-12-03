@@ -12,8 +12,12 @@ import {
   aboutSourceParagraphs,
   canonical,
   ficheOnisep,
+  HOME_FAQ,
   formatNombre,
+  indexAlphabetique,
   mainPages,
+  metiersProches,
+  nomSimple,
   metaForPath,
   metierGrilleRows,
   metierInterets,
@@ -93,6 +97,8 @@ function homeBody(): string {
           <ol>
 ${steps}
           </ol>
+          <h2>Questions fréquentes</h2>
+${HOME_FAQ.map((item) => `          <h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join("\n")}
           <p>Tes réponses restent dans ton navigateur. Rien n'est envoyé à un serveur. <a href="/explorer">Explorer tous les métiers</a> · <a href="/a-propos">À propos</a></p>
         </article>`)
 }
@@ -126,7 +132,27 @@ function simpleBody(pathName: string, intro: string): string {
         </article>`)
 }
 
-function metierBody(metier: Metier): string {
+function explorerBody(metiers: Metier[]): string {
+  const groupes = indexAlphabetique(metiers)
+    .map(
+      (groupe) =>
+        `          <h3 id="lettre-${groupe.lettre}">${groupe.lettre}</h3>\n          <ul>${groupe.metiers.map((metier) => `<li><a href="/metier/${metier.id}">${escapeHtml(nomSimple(metier.nom))}</a></li>`).join("")}</ul>`,
+    )
+    .join("\n")
+  return pageShell(`        <article>
+          <h1>Explorer tous les métiers</h1>
+          <p>${formatNombre(DATASET.count)} fiches Onisep. Cherche un nom, ou filtre par secteur, niveau d'études et centre d'intérêt.</p>
+          <h2>Tous les métiers de A à Z</h2>
+${groupes}
+        </article>`)
+}
+
+function metierBody(metier: Metier, tous: Metier[]): string {
+  const proches = metiersProches(metier, tous)
+  const prochesHtml =
+    proches.length > 0
+      ? `          <h2>Métiers proches de ${escapeHtml(nomSimple(metier.nom))}</h2>\n          <ul>${proches.map((autre) => `<li><a href="/metier/${autre.id}">${escapeHtml(nomSimple(autre.nom))}</a></li>`).join("")}</ul>\n`
+      : ""
   const rows = metierRows(metier)
     .map((row) => `            <div><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`)
     .join("\n")
@@ -149,14 +175,14 @@ function metierBody(metier: Metier): string {
       : ""
   const accroche = metier.accroche ? `          <p>${escapeHtml(metier.accroche)}</p>\n` : ""
   return pageShell(`        <article>
-          <p><a href="/explorer">Explorer tous les métiers</a></p>
+          <nav aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/explorer">Explorer les métiers</a></nav>
           <h1>${escapeHtml(metier.nom)}</h1>
 ${accroche}          <dl>
 ${rows}
           </dl>
 ${grilleHtml}${marcheHtml}          <h2>Centres d'intérêt Onisep</h2>
 ${interetsHtml}
-          <p><a href="${escapeHtml(ficheOnisep(metier.id))}">Lire la fiche sur onisep.fr</a></p>
+${prochesHtml}          <p><a href="${escapeHtml(ficheOnisep(metier.id))}">Lire la fiche sur onisep.fr</a></p>
         </article>`)
 }
 
@@ -231,7 +257,7 @@ export function prerenderPlugin(): Plugin {
         template,
         "explorer.html",
         metaForPath("/explorer"),
-        simpleBody("/explorer", `${formatNombre(DATASET.count)} fiches Onisep. Cherche un nom, ou filtre par secteur, niveau d'études et centre d'intérêt.`),
+        explorerBody(catalog.metiers),
       )
       writePage(
         outDir,
@@ -249,7 +275,7 @@ export function prerenderPlugin(): Plugin {
       )
 
       for (const metier of catalog.metiers) {
-        writePage(outDir, template, path.join("metier", `${metier.id}.html`), metaForPath(`/metier/${metier.id}`, metier), metierBody(metier))
+        writePage(outDir, template, path.join("metier", `${metier.id}.html`), metaForPath(`/metier/${metier.id}`, metier), metierBody(metier, catalog.metiers))
       }
 
       const legacy = legacyRedirects(path.resolve(outDir, ".."), new Set(catalog.metiers.map((metier) => metier.id)))

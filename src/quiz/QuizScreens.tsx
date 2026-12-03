@@ -1,3 +1,4 @@
+import { HOME_FAQ } from "../lib/seo.ts"
 import { useState, type ReactNode } from "react"
 import { Check } from "lucide-react"
 import { DATASET } from "../generated/dataset.ts"
@@ -99,6 +100,15 @@ export function IntroScreen() {
           Commencer le quiz
         </Button>
       </div>
+      <section aria-labelledby="faq" className="grid gap-3">
+        <h2 id="faq" className="font-display text-2xl font-semibold">Questions fréquentes</h2>
+        {HOME_FAQ.map((item) => (
+          <div key={item.q}>
+            <h3 className="font-semibold">{item.q}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{item.a}</p>
+          </div>
+        ))}
+      </section>
     </div>
   )
 }

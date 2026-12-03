@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { DATASET } from "../generated/dataset.ts"
 import { formatNombre } from "../lib/format.ts"
 import { hasBit, hasProfile, norm, rankMetiers } from "../lib/scoring.ts"
 import type { RankedMetier } from "../lib/types.ts"
+import { indexAlphabetique, nomSimple } from "../lib/seo.ts"
 import { INTERETS_AFFICHES, NIVEAUX, PAGE_SIZE, SECTEURS } from "../lib/vocab.ts"
 import { FILTRES_GRILLE } from "../lib/grille.ts"
 import { useCatalog } from "../state/CatalogProvider.tsx"
@@ -140,7 +141,31 @@ export function ExplorerPage() {
           Voir plus ({formatNombre(Math.min(PAGE_SIZE, list.length - shown))} de plus)
         </Button>
       ) : null}
+      {catalog.status === "ready" ? <IndexAlphabetique /> : null}
     </div>
+  )
+}
+
+/** Liens HTML vers toutes les fiches : c'est ce qui permet à Google et aux IA de les découvrir. */
+function IndexAlphabetique() {
+  const catalog = useCatalog()
+  const groupes = useMemo(() => (catalog.status === "ready" ? indexAlphabetique(catalog.metiers) : []), [catalog])
+  return (
+    <section aria-labelledby="index-az" className="mt-6 border-t border-line pt-4">
+      <h2 id="index-az" className="font-display text-2xl font-semibold">Tous les métiers de A à Z</h2>
+      {groupes.map((groupe) => (
+        <div key={groupe.lettre}>
+          <h3 id={`lettre-${groupe.lettre}`} className="mt-4 font-semibold text-accent">{groupe.lettre}</h3>
+          <ul className="mt-1 columns-1 gap-6 text-sm md:columns-2">
+            {groupe.metiers.map((metier) => (
+              <li key={metier.id}>
+                <Link className="underline-offset-4 hover:underline" to={`/metier/${metier.id}`}>{nomSimple(metier.nom)}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   )
 }
 

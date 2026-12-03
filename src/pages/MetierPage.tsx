@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom"
 import { Heart } from "lucide-react"
 import { findMetier } from "../lib/catalog.ts"
+import { metiersProches, nomSimple } from "../lib/seo.ts"
 import { hasProfile, scorer } from "../lib/scoring.ts"
 import { useCatalog } from "../state/CatalogProvider.tsx"
 import { useLibrary } from "../state/LibraryProvider.tsx"
@@ -19,11 +20,11 @@ export function MetierPage() {
 
   return (
     <article className="mx-auto grid w-full max-w-2xl gap-4">
-      <p>
-        <Link className="text-sm font-semibold text-accent underline-offset-4 hover:underline" to="/explorer">
-          Explorer tous les métiers
-        </Link>
-      </p>
+      <nav aria-label="Fil d'Ariane" className="text-sm font-semibold">
+        <Link className="text-accent underline-offset-4 hover:underline" to="/">Accueil</Link>
+        {" › "}
+        <Link className="text-accent underline-offset-4 hover:underline" to="/explorer">Explorer les métiers</Link>
+      </nav>
       {catalog.status === "loading" ? <p role="status">Chargement de la fiche…</p> : null}
       {catalog.status === "error" ? (
         <div role="alert">
@@ -55,6 +56,16 @@ export function MetierPage() {
             </Button>
           </div>
           <FicheBody metier={metier} score={score} />
+          <section aria-labelledby="proches">
+            <h2 id="proches" className="font-display text-xl font-semibold">Métiers proches de {nomSimple(metier.nom)}</h2>
+            <ul className="mt-2 grid gap-1">
+              {metiersProches(metier, catalog.status === "ready" ? catalog.metiers : []).map((autre) => (
+                <li key={autre.id}>
+                  <Link className="text-accent underline-offset-4 hover:underline" to={`/metier/${autre.id}`}>{nomSimple(autre.nom)}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       ) : null}
     </article>
