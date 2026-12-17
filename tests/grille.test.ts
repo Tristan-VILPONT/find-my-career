@@ -26,8 +26,8 @@ describe("phase 2 : données France Travail", () => {
   })
 
   it("couvre le ROME et la BMO comme prévu", () => {
-    expect(catalog.metiers.filter((item) => item.g?.r?.length)).toHaveLength(928)
-    expect(catalog.metiers.filter((item) => item.g?.b)).toHaveLength(878)
+    expect(catalog.metiers.filter((item) => item.g?.r?.length)).toHaveLength(930)
+    expect(catalog.metiers.filter((item) => item.g?.b)).toHaveLength(880)
     expect(catalog.metiers.every((item) => (item.g?.r ?? []).every((code) => /^[A-N]\d{4}$/.test(code)))).toBe(true)
   })
 

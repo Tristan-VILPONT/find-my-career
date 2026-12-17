@@ -146,7 +146,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </span>
             ))}
           </p>
-          <p>Fiches d'{DATASET.sourceLabel}. Aucune donnée personnelle n'est envoyée.</p>
+          <p>Fiches {DATASET.sourceLabel.startsWith('octobre') ? "d'" : 'de '}{DATASET.sourceLabel}. Aucune donnée personnelle n'est envoyée.</p>
         </div>
       </footer>
     </div>

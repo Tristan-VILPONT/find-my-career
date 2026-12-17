@@ -4,6 +4,7 @@ import type { Plugin } from "vite"
 import {
   DATASET,
   HOME_INTRO,
+  homePresentation,
   HOME_STEPS,
   SITE,
   SITE_AUTHOR,
@@ -141,7 +142,7 @@ function notFoundBody(): string {
 function footerHtml(): string {
   return `      <footer style="margin-top:2rem;font-size:0.95rem">
         ${guidesFooterHtml()}
-        <p><a href="${escapeHtml(URL_DATA)}">${escapeHtml(DATASET.attribution)}</a> · <a href="${escapeHtml(FT_SOURCES.rome.url)}">France Travail : ROME 4.0</a> et <a href="${escapeHtml(FT_SOURCES.bmo.url)}">BMO ${escapeHtml(FT_SOURCES.bmo.annee)}</a> – Licence Ouverte. Fiches d'${escapeHtml(DATASET.sourceLabel)}. Aucune donnée personnelle n'est envoyée.</p>
+        <p><a href="${escapeHtml(URL_DATA)}">${escapeHtml(DATASET.attribution)}</a> · <a href="${escapeHtml(FT_SOURCES.rome.url)}">France Travail : ROME 4.0</a> et <a href="${escapeHtml(FT_SOURCES.bmo.url)}">BMO ${escapeHtml(FT_SOURCES.bmo.annee)}</a> – Licence Ouverte. Fiches ${DATASET.sourceLabel.startsWith('octobre') ? "d'" : 'de '}${escapeHtml(DATASET.sourceLabel)}. Aucune donnée personnelle n'est envoyée.</p>
       </footer>`
 }
 
@@ -162,6 +163,7 @@ function homeBody(): string {
           <h1>${escapeHtml(SITE.name)}</h1>
           <p>${escapeHtml(SITE.tagline)}</p>
           <p>${escapeHtml(HOME_INTRO.replace("les fiches métiers de l'Onisep", `les ${count} métiers référencés par l'Onisep`))}</p>
+          <p>${escapeHtml(homePresentation())}</p>
           <ol>
 ${steps}
           </ol>
@@ -179,7 +181,7 @@ function aboutBody(): string {
   const sources = aboutSourceParagraphs()
     .map((text, index) => {
       if (index === 0) {
-        return `          <p>Les fiches viennent du jeu <a href="${escapeHtml(URL_DATA)}">Données Onisep (Idéo-Fiches métiers) – licence ODbL</a>, extraction d'${escapeHtml(DATASET.sourceLabel)}. L'Onisep met à jour ce jeu environ dix fois par an sur data.gouv.fr. Il n'y a pas de clé d'API à demander : l'API Onisep est en maintenance, donc le site lit une copie statique.</p>`
+        return `          <p>Les fiches viennent du jeu <a href="${escapeHtml(URL_DATA)}">Données Onisep (Idéo-Fiches métiers) – licence ODbL</a>, extraction ${DATASET.sourceLabel.startsWith('octobre') ? "d'" : 'de '}${escapeHtml(DATASET.sourceLabel)}. L'Onisep met à jour ce jeu environ dix fois par an sur data.gouv.fr. Il n'y a pas de clé d'API à demander : l'API Onisep est en maintenance, donc le site lit une copie statique.</p>`
       }
       return `          <p>${escapeHtml(text)}</p>`
     })

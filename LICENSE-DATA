@@ -25,7 +25,7 @@ Sources (verified 12 November 2026):
   https://www.data.gouv.fr/datasets/ideo-metiers-onisep
   licence stated on data.gouv.fr: Open Data Commons Open Database License (ODbL)
 
-Extraction included in this repository: 21 October 2026, 1,138 occupations.
+Extraction included in this repository: 1 December 2026, 1,148 occupations.
 
 You may share, create and adapt this derived database as long as you:
 
@@ -102,7 +102,7 @@ How to attribute in a reuse
 A short credit like the one already used in the website footer is enough,
 for example:
 
-    Occupation data: Onisep, Idéo-Fiches métiers (October 2026 extract),
+    Occupation data: Onisep, Idéo-Fiches métiers (December 2026 extract),
     ODbL 1.0 — https://www.data.gouv.fr/datasets/ideo-fiches-metiers
 
     Labour-market data: France Travail, ROME 4.0 (October 2026) and

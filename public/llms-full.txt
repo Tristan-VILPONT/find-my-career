@@ -8,7 +8,7 @@ This file is a longer companion to https://quelmetiermecorrespond.fr/llms.txt. I
 
 « Quel métier me correspond ? » (https://quelmetiermecorrespond.fr) is a free, non-commercial French website created by Tristan Vilpont. It helps teenagers around age 15 — and parents or teachers who accompany them — explore occupations from what matters to them, rather than from a psychological test or a single verdict.
 
-The quiz asks 12 questions, then ranks 1,138 official Onisep occupation sheets. Users can also browse the catalogue, save favourites and compare sheets. There is no account, no advertising, and no personal data is sent to a server: answers, favourites and comparisons stay in the browser.
+The quiz asks 12 questions, then ranks 1,148 official Onisep occupation sheets. Users can also browse the catalogue, save favourites and compare sheets. There is no account, no advertising, and no personal data is sent to a server: answers, favourites and comparisons stay in the browser.
 
 The project is published so that other countries can reuse the idea with their own occupations, official sources and government sites:
 
@@ -32,7 +32,7 @@ Ce n'est pas un test psychologique et ce n'est pas un verdict. C'est une façon 
 Le site est statique, sans backend applicatif. Il est publié à l'adresse https://quelmetiermecorrespond.fr.
 
 1. Un quiz de 12 questions, dans cet ordre : études, lieu, télétravail, horaires, santé, utilité, résistance aux crises et aux robots, région / mobilité, temps libre, parcours, salaire, investir.
-2. Un classement des 1 138 fiches Idéo de l'Onisep, selon les réponses.
+2. Un classement des 1 148 fiches Idéo de l'Onisep, selon les réponses.
 3. Un catalogue pour explorer les métiers, des favoris, et une comparaison de fiches.
 4. Chaque fiche renvoie vers la page Onisep, qui reste la référence.
 
@@ -53,7 +53,7 @@ Le barème s'appuie sur les identifiants des questions, pas sur leur ordre d'aff
 
 ## Données et licences
 
-Les fiches viennent du jeu Données Onisep (Idéo-Fiches métiers), licence ODbL, extraction d'octobre 2026, mises à jour environ dix fois par an sur data.gouv.fr :
+Les fiches viennent du jeu Données Onisep (Idéo-Fiches métiers), licence ODbL, extraction de décembre 2026, mises à jour environ dix fois par an sur data.gouv.fr :
 https://www.data.gouv.fr/datasets/ideo-fiches-metiers
 
 Le niveau d'études, les statuts, les centres d'intérêt, les secteurs et le salaire de débutant (quand un montant mensuel brut est clairement écrit) viennent directement des fiches. Le lieu de travail, le télétravail, les horaires, l'utilité, la résistance aux crises et aux robots, et la contrainte géographique sont parfois des estimations déduites des textes. Une estimation est marquée comme telle et pèse deux fois moins dans le score. Elle peut être fausse : la page Onisep reste la référence.

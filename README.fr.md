@@ -16,7 +16,7 @@ Pas de compte. Les réponses, les favoris et la comparaison restent dans le navi
 
 1. Tu choisis quelques grandes familles, puis autant de centres d'intérêt officiels de l'Onisep que tu veux.
 2. Tu réponds à 12 questions (durée des études, lieu de travail, télétravail, horaires, santé, utilité pour les autres, résistance aux crises, rester ou bouger, temps libre, parcours, salaire, et l'intérêt d'un métier pour investir ou se construire un patrimoine). Les questions sur l'argent sont volontairement à la fin. Tu peux toujours répondre « peu importe ».
-3. Le site classe les **1 138** fiches métiers de l'Onisep et explique pourquoi chacune correspond. Chaque fiche montre aussi la grille personnelle de l'auteur et, quand c'est possible, des chiffres sur le marché du travail venant de France Travail.
+3. Le site classe les **1 148** fiches métiers de l'Onisep et explique pourquoi chacune correspond. Chaque fiche montre aussi la grille personnelle de l'auteur et, quand c'est possible, des chiffres sur le marché du travail venant de France Travail.
 
 La méthode, la grille et ce dépôt sont partagés pour que d'autres pays puissent reprendre l'idée avec leurs propres métiers, leurs sources publiques et leur langue. Voir [docs/ADAPTER.fr.md](docs/ADAPTER.fr.md) (English: [docs/ADAPT.md](docs/ADAPT.md)).
 
@@ -32,7 +32,7 @@ npm run dev
 Ouvre ensuite [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
 ```bash
-npm test                 # 30 tests : barème, grille, catalogue, SEO
+npm test                 # 55 tests : barème, grille, catalogue, SEO
 python3 scripts/test_parse.py
 npm run lint
 npm run build            # dossier dist/
@@ -55,7 +55,7 @@ Le site est installable (manifeste, icônes, service worker). Le cache hors-lign
 
 | Fichier | Rôle |
 | --- | --- |
-| `data/source/fiches-metiers.zip` | XML Onisep, extraction d'octobre 2026 |
+| `data/source/fiches-metiers.zip` | XML Onisep, extraction du 1er décembre 2026 |
 | `data/source/ideo-metiers.csv` | URLs et domaines/sous-domaines |
 | `data/source/enrichi.json` | 6 critères estimés par métier (valeur, confiance, justification) |
 | `data/source/france-travail/` | ROME 4.0 v462 (JSON zippé), BMO 2026 (xlsx), table de passage FAP-2021 / ROME de la Dares |
@@ -105,7 +105,7 @@ Le workflow `.github/workflows/tests.yml` lance les tests et le build. Il ne té
 
 ## Réserves
 
-- 793 fiches sur 1 138 ont un salaire mensuel de débutant parsable. Les autres n'affichent rien, et ne sont pas descendues dans le classement pour autant.
+- 795 fiches sur 1 148 ont un salaire mensuel de débutant parsable. Les autres n'affichent rien, et ne sont pas descendues dans le classement pour autant.
 - Quelques fiches cinéma ne donnent qu'un minimum **hebdomadaire** : le chiffre Onisep est repris tel quel, comme dans le prototype, sans le convertir en mois.
 - Les critères estimés peuvent se tromper. La page onisep.fr reste la référence. Le site ne republie pas le texte intégral des fiches, seulement l'accroche.
 - « Être son propre patron » s'appuie sur les statuts indépendant / artisan / libéral. Ce n'est pas un parcours garanti vers la création d'entreprise.

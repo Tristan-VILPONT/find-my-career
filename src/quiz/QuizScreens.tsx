@@ -1,4 +1,4 @@
-import { HOME_FAQ } from "../lib/seo.ts"
+import { HOME_FAQ, homePresentation } from "../lib/seo.ts"
 import { GuidesLinks } from "../components/GuidesLinks.tsx"
 import { useState, type ReactNode } from "react"
 import { Check } from "lucide-react"
@@ -76,6 +76,7 @@ export function IntroScreen() {
         <p className="mt-4 max-w-2xl text-lg leading-relaxed">
           Tu n'as pas à savoir déjà ce que tu veux faire. À 15 ans, c'est normal. Ce quiz te demande ce qui t'attire et ce qui compte pour toi, puis il te propose des pistes parmi les {count} métiers référencés par l'Onisep.
         </p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted">{homePresentation()}</p>
       </div>
       <ol className="grid gap-3 md:grid-cols-3">
         {[

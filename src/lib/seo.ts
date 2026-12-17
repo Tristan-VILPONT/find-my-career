@@ -55,6 +55,15 @@ export function websitePersonGraph(): unknown[] {
 export const HOME_INTRO =
   "Tu n'as pas à savoir déjà ce que tu veux faire. À 15 ans, c'est normal. Ce quiz te demande ce qui t'attire et ce qui compte pour toi, puis il te propose des pistes parmi les fiches métiers de l'Onisep."
 
+/**
+ * Paragraphe de présentation de l'accueil : ce qu'est le test, gratuit, sans compte, dès 15 ans,
+ * données Onisep. Le nombre de fiches suit le catalogue (DATASET.count).
+ */
+export function homePresentation(): string {
+  const count = formatNombre(DATASET.count)
+  return `« ${SITE.name} » est un test d'orientation gratuit et sans compte, pensé pour les collégiens et les lycéens dès 15 ans. Tu choisis les domaines et les centres d'intérêt qui te parlent, puis tu réponds à 12 questions sur les études, le lieu de travail, le salaire, le temps libre ou l'utilité aux autres. Le site classe alors les ${count} fiches métiers de l'Onisep selon tes réponses et t'explique pourquoi chaque métier ressort, pour que tu explores des pistes à ton rythme.`
+}
+
 export const HOME_STEPS: [string, string][] = [
   ["Dis ce qui te ressemble", "D'abord quelques grandes familles, puis autant de centres d'intérêt officiels de l'Onisep que tu veux."],
   ["Réponds à 12 questions", "Les études, ton parcours (salarié, à ton compte, ta propre entreprise), le lieu de travail, le temps libre, la santé, l'utilité… À chaque fois, tu peux dire « peu importe »."],
@@ -75,7 +84,7 @@ export const FT_ABOUT =
 
 export function aboutSourceParagraphs(): string[] {
   return [
-    `Les fiches viennent du jeu Données Onisep (Idéo-Fiches métiers) – licence ODbL, extraction d'${DATASET.sourceLabel}. L'Onisep met à jour ce jeu environ dix fois par an sur data.gouv.fr. Il n'y a pas de clé d'API à demander : l'API Onisep est en maintenance, donc le site lit une copie statique.`,
+    `Les fiches viennent du jeu Données Onisep (Idéo-Fiches métiers) – licence ODbL, extraction ${DATASET.sourceLabel.startsWith("octobre") ? "d'" : "de "}${DATASET.sourceLabel}. L'Onisep met à jour ce jeu environ dix fois par an sur data.gouv.fr. Il n'y a pas de clé d'API à demander : l'API Onisep est en maintenance, donc le site lit une copie statique.`,
     "Le niveau d'études, les statuts, les centres d'intérêt, les secteurs et le salaire de débutant (quand un montant mensuel brut est clairement écrit) viennent directement des fiches. Le lieu de travail, le télétravail, les horaires, l'utilité, la résistance aux crises et aux robots, et la contrainte géographique sont parfois des estimations déduites des textes. Une estimation est marquée comme telle et pèse deux fois moins dans le score. Elle peut être fausse : la page Onisep reste la référence.",
     FT_ABOUT,
     "Le jeu de données dérivé publié avec ce site reste sous licence ODbL : si tu le réutilises, tu dois le partager aux mêmes conditions et citer l'Onisep.",
@@ -84,8 +93,8 @@ export function aboutSourceParagraphs(): string[] {
 
 const STATIC: Record<string, { title: string; description: string; heading: string }> = {
   "/": {
-    title: `${SITE.name} Test d'orientation gratuit dès 15 ans`,
-    description: "Test d'orientation gratuit pour collégiens et lycéens : réponds à 12 questions et découvre des métiers parmi 1 138 fiches Onisep. Sans compte, sans pub.",
+    title: `${SITE.name} Test d'orientation gratuit et sans compte`,
+    description: `Test d'orientation gratuit dès 15 ans, sans compte : 12 questions sur ce qui t'attire et ce qui compte pour toi, puis des pistes parmi ${formatNombre(DATASET.count)} fiches Onisep.`,
     heading: SITE.name,
   },
   "/a-propos": {

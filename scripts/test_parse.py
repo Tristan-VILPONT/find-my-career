@@ -118,10 +118,10 @@ class VolumeTests(unittest.TestCase):
         if not SOURCE_ZIP.exists():
             self.skipTest("zip absent")
         rows = parse_metiers(read_xml_bytes(SOURCE_ZIP))
-        self.assertEqual(len(rows), 1138)
+        self.assertEqual(len(rows), 1148)
         gardien = next(row for row in rows if row["id"] == "579")
         self.assertEqual(gardien["nom"], "gardien/ne de police municipale")
-        self.assertEqual(gardien["salaire"], 1868)
+        self.assertEqual(gardien["salaire"], 1897)
         self.assertEqual(gardien["statuts"], 1)
         self.assertEqual(gardien["niveau"], 1)
         self.assertTrue(gardien["accroche"])

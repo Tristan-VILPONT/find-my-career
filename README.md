@@ -16,7 +16,7 @@ No account is required. Answers, favourites and comparisons stay in the browser 
 
 1. You pick a few broad families, then as many official Onisep interests as you like.
 2. You answer 12 questions (study length, place of work, remote work, hours, health, usefulness to others, resilience, staying or moving, free time, career path, pay, and whether the job could help you build assets). Money-related questions come last, on purpose. You can always answer “it doesn’t matter”.
-3. The site ranks **1,138** Onisep occupation sheets and shows why each one matches. Each sheet also displays the author’s personal grid and, when available, labour-market figures from France Travail.
+3. The site ranks **1,148** Onisep occupation sheets and shows why each one matches. Each sheet also displays the author’s personal grid and, when available, labour-market figures from France Travail.
 
 The method, the grid and this repository are shared so that other countries can reuse the idea with their own official occupations, their own public sources, and their own language. See [docs/ADAPT.md](docs/ADAPT.md) (français : [docs/ADAPTER.fr.md](docs/ADAPTER.fr.md)).
 
@@ -32,7 +32,7 @@ npm run dev
 Then open [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
 ```bash
-npm test                 # 30 tests: scoring, grid, catalogue, SEO
+npm test                 # 55 tests: scoring, grid, catalogue, SEO
 python3 scripts/test_parse.py
 npm run lint
 npm run build            # writes dist/
@@ -55,7 +55,7 @@ The site is installable (manifest, icons, service worker). The offline cache is 
 
 | File | Role |
 | --- | --- |
-| `data/source/fiches-metiers.zip` | Onisep XML, October 2026 extract |
+| `data/source/fiches-metiers.zip` | Onisep XML, 1 December 2026 extract |
 | `data/source/ideo-metiers.csv` | URLs, domains and sub-domains |
 | `data/source/enrichi.json` | Six estimated criteria per occupation (value, confidence, short justification) |
 | `data/source/france-travail/` | ROME 4.0 v462 (zipped JSON), BMO 2026 (xlsx), Dares FAP-2021 / ROME table |

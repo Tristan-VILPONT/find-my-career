@@ -1,8 +1,8 @@
 // Généré par scripts/build_data.py — ne pas éditer à la main.
 export const DATASET = {
-  count: 1138,
-  sourceDate: "2026-10-21",
-  sourceLabel: "octobre 2026",
+  count: 1148,
+  sourceDate: "2026-12-01",
+  sourceLabel: "décembre 2026",
   attribution: "Données Onisep (Idéo-Fiches métiers) – licence ODbL",
   sourceUrl: "https://www.data.gouv.fr/datasets/ideo-fiches-metiers",
 } as const

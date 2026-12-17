@@ -45,7 +45,7 @@ def main() -> None:
     draw.text((x, y), "Quel métier", font=title_font, fill=INK)
     draw.text((x, y + 90), "me correspond ?", font=title_font, fill=INK)
     draw.text((x, y + 210), "Trouve un métier qui te ressemble", font=tag_font, fill=ACCENT)
-    draw.text((x, y + 278), "Quiz gratuit  ·  1 138 fiches Onisep  ·  sans compte", font=foot_font, fill=MUTED)
+    draw.text((x, y + 278), "Quiz gratuit  ·  1 148 fiches Onisep  ·  sans compte", font=foot_font, fill=MUTED)
     draw.text((x, 540), "quelmetiermecorrespond.fr", font=foot_font, fill=MUTED)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(OUT, "PNG", optimize=True)

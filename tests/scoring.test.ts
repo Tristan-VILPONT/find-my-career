@@ -116,15 +116,15 @@ describe("scoring", () => {
 })
 
 describe("catalogue", () => {
-  it("contient les 1138 métiers du snapshot d'octobre 2026", () => {
-    expect(DATASET.count).toBe(1138)
-    expect(catalog.count).toBe(1138)
-    expect(catalog.metiers).toHaveLength(1138)
-    expect(new Set(catalog.metiers.map((item) => item.id)).size).toBe(1138)
-    expect(catalog.metiers.filter((item) => item.salaire > 0)).toHaveLength(793)
+  it("contient les 1148 métiers de l'extraction du 1er décembre 2026", () => {
+    expect(DATASET.count).toBe(1148)
+    expect(catalog.count).toBe(1148)
+    expect(catalog.metiers).toHaveLength(1148)
+    expect(new Set(catalog.metiers.map((item) => item.id)).size).toBe(1148)
+    expect(catalog.metiers.filter((item) => item.salaire > 0)).toHaveLength(795)
     const gardien = catalog.metiers.find((item) => item.id === "579")
     expect(gardien?.nom).toContain("gardien")
-    expect(gardien?.salaire).toBe(1868)
+    expect(gardien?.salaire).toBe(1897)
     expect(gardien?.crit).toBe(43739)
     const illustrateur = catalog.metiers.find((item) => item.id === "780")
     expect(illustrateur?.salaire).toBe(0)
@@ -132,7 +132,7 @@ describe("catalogue", () => {
 
   it("classe un métier connu sans NaN", () => {
     const ranked = rankMetiers(catalog.metiers, { etudes: "court", lieu: "dehors" }, [3, 15])
-    expect(ranked).toHaveLength(1138)
+    expect(ranked).toHaveLength(1148)
     expect(ranked[0].pct).toBeGreaterThanOrEqual(ranked[1].pct)
     expect(ranked.every((item) => Number.isFinite(item.pct) && item.pct >= 0 && item.pct <= 100)).toBe(true)
   })
